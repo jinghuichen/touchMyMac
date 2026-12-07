@@ -143,6 +143,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly) CGFloat debugThreeFingerHorizontalTravelMM;
 
 
+//[LAS] restore mouse location property
+@property BOOL restoreMouseLocation;
+//[LAS] saved cursor properties
+@property BOOL hasSavedCursorLocation;
+@property CGPoint savedCursorLocation;
+
 - (void)start;
 
 - (void)stop;

@@ -243,6 +243,13 @@ struct SettingsView: View {
                     labels: model.uiLabels(for: \.isPublishingMouseEventsEnabled),
                     isOn: $model.isPublishingMouseEventsEnabled
                 )
+                
+                //[LAS] retore mouse position toggle
+                sectionDivider
+                settingToggleRow(
+                    labels: /*("Restore Mouse Position after Touch", "return mouse position after touch")*/model.uiLabels(for: \.isRestoreMouseLocationEnabled),
+                    isOn: $model.isRestoreMouseLocationEnabled /*$model.isPublishingMouseEventsEnabled*/
+                )
 
                 sectionDivider
 
