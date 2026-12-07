@@ -228,6 +228,16 @@ static const NSTimeInterval kTwoFingerTapMaxDuration = 0.5;
     // Process before tearing the gesture down, so a liftoff still sees the gesture it ends
     // (e.g. the final scroll frame that hands over to inertia).
     if (![self processMultiFingerGestureWithTouches:allTouches]) {
+        
+        //[LAS] start touch
+        CGEventRef currentEvent = CGEventCreate(NULL);
+        CGPoint currentLocation = CGEventGetLocation(currentEvent);
+        if (currentEvent != NULL && self.hasSavedCursorLocation == NO) {
+            self.hasSavedCursorLocation = YES;
+            self.savedCursorLocation = currentLocation;
+        }
+        CFRelease(currentEvent);
+        
         [self processTouchesForCursorInput];
     }
 
@@ -236,6 +246,21 @@ static const NSTimeInterval kTwoFingerTapMaxDuration = 0.5;
     }
     if (allTouches.count == 0) {
         [self resetMultiFingerSession];
+        
+        //[LAS] end touch
+        if (self.hasSavedCursorLocation) {
+            CGPoint targetLocation = self.savedCursorLocation;
+            CGEventRef currentEvent = CGEventCreate(NULL);
+            CGEventRef moveEvent = CGEventCreateMouseEvent(NULL, kCGEventMouseMoved, targetLocation, kCGMouseButtonLeft);
+            if (moveEvent != NULL && self.restoreMouseLocation) {
+                CGEventPost(kCGHIDEventTap, moveEvent);
+                CFRelease(moveEvent);
+            }
+            self.hasSavedCursorLocation = NO;
+            CFRelease(currentEvent);
+            CGDisplayShowCursor(kCGDirectMainDisplay);
+            [[NSCursor arrowCursor] set];
+        }
     }
     [self finishPendingTwoFingerTapIfNeeded];
     [self.delegate inputDiagnosticsDidChange];
