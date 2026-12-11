@@ -79,6 +79,9 @@ class TouchMyMac: NSObject, ObservableObject {
     
     
     @Published var isPublishingMouseEventsEnabled = true
+    
+    //[LAS] isRestoreMouseLocationEnabled variable
+    @Published var isRestoreMouseLocationEnabled = true
 
     /// Mirrors the system's login item for this app, which the user can also change in System Settings.
     @Published private(set) var opensAtLogin = false
@@ -640,6 +643,9 @@ extension TouchMyMac {
             "holdDuration" : 0.4,
             "doubleClickDistance" : 8,
             "errorResistance" : 4,
+            
+            "isRestoreMouseLocationEnabled" : true, // [LAS] regiser restore mouse location option
+            
             "ignoreOriginTouches" : true,
             "isSecondaryClickEnabled" : true,
             "isMagnificationEnabled" : true,
@@ -672,6 +678,9 @@ extension TouchMyMac {
         
         self.observers = [
             $isPublishingMouseEventsEnabled.assign(to: \.postMouseEvents, on: touchManager),
+            
+            $isRestoreMouseLocationEnabled.assign(to: \.restoreMouseLocation, on: touchManager), // [LAS] assign restore mouse location option
+            
             $holdDuration.assign(to: \.holdDuration, on: touchManager),
             $doubleClickDistance.assign(to: \.doubleClickTolerance, on: touchManager),
             $errorResistance.assign(to: \.errorResistance, on: touchManager),
@@ -691,7 +700,7 @@ extension TouchMyMac {
             $scrollInertiaVelocityMultiplier.assign(to: \.scrollInertiaVelocityMultiplier, on: touchManager)
         ]
         
-        
+        isRestoreMouseLocationEnabled = defaults.bool(forKey: "isRestoreMouseLocationEnabled") // [LAS] read restore mouse location option
         
         isSecondaryClickEnabled = defaults.bool(forKey: "isSecondaryClickEnabled")
         isMagnificationEnabled = defaults.bool(forKey: "isMagnificationEnabled")
@@ -737,6 +746,8 @@ extension TouchMyMac {
         defaults.set(doubleClickDistance, forKey: "doubleClickDistance")
         defaults.set(errorResistance, forKey: "errorResistance")
         defaults.set(ignoreOriginTouches, forKey: "ignoreOriginTouches")
+        
+        defaults.set(isRestoreMouseLocationEnabled, forKey: "isRestoreMouseLocationEnabled") // [LAS] save restore mouse location option
         
         defaults.set(isSecondaryClickEnabled, forKey: "isSecondaryClickEnabled")
         defaults.set(isMagnificationEnabled, forKey: "isMagnificationEnabled")
@@ -971,6 +982,11 @@ extension TouchMyMac {
         case \.isPublishingMouseEventsEnabled:
             return(L("Control Mouse with Touch"),
                    L("Turns the driver on or off."))
+            
+        //[LAS] restore mouse location preferences labels
+        case \.isRestoreMouseLocationEnabled:
+            return(L("Return Mouse Location after Touch"),
+                   L("Returns the mouse pointer to the location it was before touching at the end of the touch."))
             
         case \.opensAtLogin:
             return(L("Open at Login"),
